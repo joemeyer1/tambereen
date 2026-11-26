@@ -57,6 +57,8 @@ To set up (on a Mac):
 
     brew install python@3.9
 
+    brew install ffmpeg
+
     python3.9 -m venv env
    
     source env/bin/activate
