@@ -30,21 +30,8 @@ class MovementStreamer(StreamerBase):
         movement_projector.load_movement_projector(audio_movement_projector_settings=self.run_settings.audio_movement_projector_settings)
         load_time_end = time.time_ns()
         print(f"stream_record_movement() loaded movement_projector in {(load_time_end - load_time_start) / 1e6} ms")
-        cap = cv2.VideoCapture(0)
-        if self.run_settings.logging_settings.ENABLE_MOVEMENT_LOGGING:
-            frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-            frame_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-            audio_samples_per_audio_embedding = 4096 if self.run_settings._is_stable_audio_3 else 2048
-            audio_samples_per_second = 44100
-            audio_embeddings_per_second = audio_samples_per_second / audio_samples_per_audio_embedding
-            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-            out = cv2.VideoWriter(filename="out.mp4", fourcc=fourcc, fps=audio_embeddings_per_second, frameSize=(frame_width, frame_height))
-        
-        cv2.startWindowThread()
-        if not self.run_settings.audio_movement_projector_settings.PYTHON_PLAY_AUDIO:
-            movement_projector.send_on_signal_and_wait()
-        is_odd_frame = True
-        while cap.isOpened():
+
+        while True:
             try:
                 if self.run_settings.logging_settings.ENABLE_DEBUG_LOGGING:
                     chunk_time_start = time.time_ns()
