@@ -1,6 +1,7 @@
 
 import os
 from multiprocessing import Process, Queue
+from typing import Optional
 
 from src.streamers.audio_player import AudioPlayer
 from src.streamers.audio_streamer import AudioStreamer
@@ -18,12 +19,12 @@ class AudioMovementStreamer(MovementStreamer, AudioStreamer, AudioPlayer):
             model_dir: str,
             python_play_audio: bool = False,
             chunk_buffer_size: int = 1,
-            tambereen_interface_path: str = 'interfaces/tambereen_interface_percussion.maxpat'
+            tambereen_interface_path: Optional[str] = 'interfaces/tambereen_interface_percussion.maxpat',
     ):
         
         assert os.path.exists(f"pretrained_model_checkpoints/audio_model_checkpoints/{self.run_settings.AUDIO_MODEL}.ts")
         if not python_play_audio:
-            if not os.path.exists(tambereen_interface_path):
+            if tambereen_interface_path is None or not os.path.exists(tambereen_interface_path):
                 make_maxpat(self.run_settings.AUDIO_MODEL)
                 tambereen_interface_path = f'interfaces/tambereen_interface_{self.run_settings.AUDIO_MODEL}.maxpat'
             if not os.path.exists(f"interfaces/{self.run_settings.AUDIO_MODEL}.ts"):
