@@ -33,8 +33,9 @@ class AudioPlayer(StreamerBase):
 
                 time_chunk: TimeChunk = audio_queue.get()
                 if time_chunk.audio_chunk.wav_data is None:
-                    audio_embeddings = audio_embeddings.transpose(0, 1).expand(1, -1, -1)
-                    time_chunk.audio_chunk.wav_data = audio_movement_projector.decode_audio_embs(audio_embeddings.to(next(audio_movement_projector.audio_projector.parameters()).device)).to('cpu').numpy()
+                    audio_embeddings = time_chunk.audio_chunk.embedding_frames.transpose(0, 1).expand(1, -1, -1)
+                    time_chunk.audio_chunk.wav_data = audio_movement_projector.decode_audio_embs(audio_embeddings.to(next(audio_movement_projector.audio_projector.parameters()).device)).to('cpu')[0].transpose(0,1).numpy()
+                    # print(time_chunk.audio_chunk.wav_data.shape, '\n\n\n', time_chunk.audio_chunk.wav_data)
                     sd.play(time_chunk.audio_chunk.wav_data, samplerate=audio_sample_rate)
                 time_chunks.append(time_chunk)
 
