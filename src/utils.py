@@ -103,6 +103,25 @@ def convert_file_to_wav(existing_filename: str, new_filename: str):
     sound = AudioSegment.from_file(existing_filename)
     sound.export(new_filename, format="wav")
 
+def _convert_mkv_to_mp4(existing_filename: str, new_filename: Optional[str] = None):
+    """Not used by automated pipeline, but here for user convenience as a utility function that can be manually imported and fed file paths to convert (because I had so much trouble converting mkv files to mp4 through traditional media apps)."""
+
+    import subprocess
+    from pathlib import Path
+
+    src = Path(existing_filename)
+    dst = Path(new_filename) if new_filename else src.with_suffix(".mp4")
+
+    cmd = [
+        "ffmpeg", "-y", "-i", str(src),
+        "-map", "0:v", "-map", "0:a",   # video + all audio tracks
+        "-c:v", "copy",                 # video untouched, no quality loss
+        "-c:a", "aac", "-b:a", "256k",  # audio to AAC
+        str(dst),
+    ]
+    subprocess.run(cmd, check=True)
+    return dst
+
 def _is_all_wav(audio_dir_path):
     """Helper for get_audio_data(). Returns True if and only if all files in audio_dir_path are '.wav' files."""
     for audio_filename in os.listdir(audio_dir_path):
