@@ -78,6 +78,7 @@ wrapt==1.17.0
 zipp==3.20.2
 ffmpeg-python==0.2.0
 python-osc==1.8.3
+pydub
 
 # typing_extensions==4.12.2
 # torch==2.2.2
